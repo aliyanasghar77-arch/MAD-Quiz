@@ -1,0 +1,43 @@
+// server.js
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+app.use(cors());
+app.use(express.json()); // to handle JSON request bodies
+
+// Sample student list
+let students = [
+  { id: 1, name: "Ali", present: false },
+  { id: 2, name: "Sara", present: false },
+  { id: 3, name: "Ahmed", present: false },
+];
+
+// ✅ Get all students with their attendance
+app.get("/students", (req, res) => {
+  res.json(students);
+});
+
+// ✅ Mark a student present/absent
+app.post("/attendance", (req, res) => {
+  const { id, present } = req.body;
+
+  const student = students.find((s) => s.id === id);
+  if (!student) {
+    return res.status(404).json({ error: "Student not found" });
+  }
+
+  student.present = present;
+  res.json({ message: "Attendance updated", student });
+});
+
+// ✅ Get attendance summary
+app.get("/summary", (req, res) => {
+  const presentCount = students.filter((s) => s.present).length;
+  const absentCount = students.length - presentCount;
+  res.json({ present: presentCount, absent: absentCount });
+});
+
+app.listen(3000, () =>
+  console.log("📚 Attendance server running at http://localhost:3000")
+);
